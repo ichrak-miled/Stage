@@ -11,22 +11,35 @@ public class ChauffeurService {
     @Autowired
     private ChauffeurRepository chauffeurRepository;
 
-    public List<Chauffeur>getAllChauffeur(){
+    public Chauffeur saveChauffeur(Chauffeur c){
+        if(chauffeurRepository.existsByCin(c.getCin())){
+            throw new RuntimeException("Erreur: Ce cin existe déja! ");
+        }
+        return  chauffeurRepository.save(c);
+    }
+    public List<Chauffeur> getAllChauffeur(){
         return chauffeurRepository.findAll();
     }
-
-    public Chauffeur saveChauffeur(Chauffeur c){
-        return chauffeurRepository.save(c);
-    }
-
     public Chauffeur getChauffeurById(Long id){
         return chauffeurRepository.findById(id).orElse(null);
     }
-    public Chauffeur getChauffeurByCin(String cin ) {
-        return chauffeurRepository.findByCin(cin);
-    }
-
     public void deleteChauffeur(Long id){
         chauffeurRepository.deleteById(id);
     }
+    public Chauffeur updateChauffeur(Long id, Chauffeur chauffeurDetails){
+        Chauffeur chauffeur = chauffeurRepository.findById(id).orElse(null);
+        if (chauffeur !=null) {
+
+            chauffeur.setTelephone(chauffeurDetails.getTelephone());
+
+            chauffeur.setStatut(chauffeurDetails.getStatut());
+
+            chauffeur.setMotdepasse(chauffeurDetails.getMotdepasse());
+        }
+            return null;
+
+    }
+
+
+
 }

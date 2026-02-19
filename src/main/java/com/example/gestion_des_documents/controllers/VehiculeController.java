@@ -5,6 +5,7 @@ import com.example.gestion_des_documents.models.Voiture;
 import com.example.gestion_des_documents.models.DocumentVehicule;
 import com.example.gestion_des_documents.Services.VehiculeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Repository;
 import org.springframework.ui.Model;
@@ -17,28 +18,21 @@ import java.io.File;
 
 
 
-@Controller
+@RestController
 @RequestMapping("/vehicules")
+@CrossOrigin(origins = "*")
 public class VehiculeController {
 
 
     @Autowired
     private VehiculeService vehiculeService;
 
-    @GetMapping("/add")
-    public String showForm(Model model){
-        Voiture v = new Voiture();
-        v.setDocuments(new DocumentVehicule());
-        model.addAttribute("vehicule", v);
-        return "add-vehicule";
-    }
-
     @PostMapping("/save")
-    public String saveVehicule(@ModelAttribute("vehicule") Vehicule v,
-                               @RequestParam("fileAssurance")MultipartFile fileAssurance,
-                               @RequestParam("fileVisite") MultipartFile fileVisite,
-                               @RequestParam("fileCarteGrise") MultipartFile fileCarteGrise,
-                               @RequestParam("fileVignette") MultipartFile fileVignette)throws IOException{
+    public ResponseEntity<?> saveVehicule(@ModelAttribute Vehicule v,
+                                                 @RequestParam("fileAssurance")MultipartFile fileAssurance,
+                                                 @RequestParam("fileVisite") MultipartFile fileVisite,
+                                                 @RequestParam("fileCarteGrise") MultipartFile fileCarteGrise,
+                                                 @RequestParam("fileVignette") MultipartFile fileVignette)throws IOException{
         String uploadDirectory = "c:/pfe/uploads/";
         File saveDir = new File(uploadDirectory);
         if (!saveDir.exists()) saveDir.mkdirs();
@@ -66,7 +60,7 @@ public class VehiculeController {
             v.getDocuments().setImageVignette(fileName);
         }
         vehiculeService.saveVehiculeWithDocs(v,v.getDocuments());
-        return"redirect:/vehicules/add?success";
+        return ResponseEntity.ok().body(v);
 
     }
 }
